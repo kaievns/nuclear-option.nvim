@@ -2,7 +2,7 @@
 if vim.g.nuclear_option_enabled then return end
 vim.g.nuclear_option_enabled = true
 
-local ok, mod = pcall(require, "nuclear-option")
+local ok, mod = pcall(require, "nuclear_option")
 if not ok then
   vim.notify("Failed to load nuclear-option: " .. mod, vim.log.levels.ERROR)
   return
