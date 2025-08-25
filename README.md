@@ -10,6 +10,18 @@ this if my attempt to re-imagine the defaults with more ergonomics in mind.
 3. Some of us poor sods don't actually use the QWERTY layout
 4. Some of us don't use keyboards designed for typewriters in 1870
 
+## How?
+
+```
+*-------*-------*-------*-------*-------*   *-------*-------*-------*-------*-------*
+|       |       |       |       |       |   |       | Home  |  Up   | End   | PgUp  |
+*-------*-------*-------*-------*-------*   *-------*-------*-------*-------*-------*
+|       |       |       |       |       |   |       | Left  | Down  | Right | PgDwn |
+*-------*-------*-------*-------*-------*   *-------*-------*-------*-------*-------*
+| Undo  | Cut   | Copy  | Paste |       |   |       | Ins ^ |  Ins  | Ins $ |       |
+*-------*-------*-------*-------*-------*   *-------*-------*-------*-------*-------*
+```
+
 ## Copyright and license
 
 All code in thi repository is released under the terms of the MIT license
