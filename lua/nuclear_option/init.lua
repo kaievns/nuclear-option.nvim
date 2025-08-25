@@ -1,7 +1,9 @@
 -- lua/nuclear_option/init.lua
+local reset_everything = require("nuclear_option.util.reset")
+local layouts = require("nuclear_option.util.layout")
+local remap = require("nuclear_option.util.mapper")
 
-local reset_everything = require("nuclear_option.reset")
-local layouts = require("nuclear_option.layout")
+local system_mappings = require("nuclear_option.mappings.system")
 
 local M = {}
 
@@ -23,7 +25,9 @@ function M.setup(options)
     layout = layouts.init(options.layout)
   end
 
+  remap(layout, system_mappings)
   
-
   return M
 end
+
+return M
