@@ -10,21 +10,30 @@ local editing_mappings = require("nuclear_option.mappings.editing")
 local M = {}
 
 function M.setup(options)
+  -- Guard against empty options - don't initialize if no options provided
+  -- i don't know why but vim calls this method with empty options sometimes
+  if not options or type(options) ~= "table" or vim.tbl_isempty(options) then
+    -- print("⚠️  Nuclear Option: No options provided, skipping initialization")
+    return M
+  end
+  
   options = vim.tbl_deep_extend("force", {
     silent = true,
     noremap = true,
     layout = "qwerty", -- "qwerty" | "halmak" ... or a definition table
     nuke_everything = true,
-  }, options or {})
+    convert_ctrls = false, -- Convert Ctrl key combinations from QWERTY to the selected layout
+    convert_alts = false -- Convert Alt key combinations from QWERTY to the selected layout
+  }, options)
 
   if options.nuke_everything then
     reset_everything()
   end
 
   if type(options.layout) == "string" then
-    layout = layouts.load(options.layout)
+    layout = layouts.load(options.layout, options)
   else
-    layout = layouts.init(options.layout)
+    layout = layouts.init(options.layout, options)
   end
 
   remap(layout, system_mappings)
