@@ -1,25 +1,25 @@
 local mappings = {
-    ["z"] = { "u", desc = "Undo" },
-    ["Z"] = { "U", desc = "Redo" },
-    ["x"] = { "d", desc = "Delete" },
-    ["c"] = { "y", desc = "Copy" },
-    ["v"] = { "p", desc = "Paste" },
-    ["r"] = { "c", desc = "Change" },
+  ["z"] = { "u", desc = "Undo" },
+  ["Z"] = { "<C-r>", desc = "Redo" },
+  ["x"] = { "d", desc = "Delete" },
+  ["c"] = { "y", desc = "Copy" },
+  ["v"] = { "p", desc = "Paste" },
+  ["r"] = { "c", desc = "Change" },
 
-    ["S-j"] = { "<S-h>", desc = "Select left" },
-    ["S-l"] = { "<S-l>", desc = "Select right" },
-    ["S-i"] = { "<S-k>", desc = "Select up" },
-    ["S-k"] = { "<S-j>", desc = "Select down" },
-    ["S-u"] = { "", desc = "Select to beginning of the line" },
-    ["S-o"] = { "", desc = "Select to end of the line" },
-    ["S-p"] = { "", desc = "Select half page up" },
-    ["S-;"] = { "", desc = "Select half page down" }
+  ["J"] = { "<S-h>", desc = "Select left" },
+  ["L"] = { "<S-l>", desc = "Select right" },
+  ["I"] = { "<S-k>", desc = "Select up" },
+  ["K"] = { "<S-j>", desc = "Select down" },
+  ["U"] = { "v^", desc = "Select to beginning of the line" },
+  ["O"] = { "v$", desc = "Select to end of the line" },
+  ["P"] = { "v<C-u>", desc = "Select half page up" },
+  [":"] = { "v<C-d>", desc = "Select half page down" }
 }
 
 local standards = {
   ["<C-a>"] = { "ggVG", desc = "Select All" },
   ["<C-z>"] = { "u", desc = "Undo" },
-  ["<C-S-z>"] = { "U", desc = "Redo" },
+  ["<C-S-z>"] = { "<C-r>", desc = "Redo" },
   ["<C-c>"] = { "y", desc = "Copy"},
   ["<C-x>"] = { "d", desc = "Cut" },
   ["<C-v>"] = { "p", desc = "Paste" },
