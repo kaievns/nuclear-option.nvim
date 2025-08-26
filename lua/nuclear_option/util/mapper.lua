@@ -3,7 +3,7 @@ function remap(layout, keymap)
         for lhs, rhs in pairs(mappings) do
             lhs = layout.from_qwerty(lhs)
 
-            vim.api.nvim_set_keymap(mode, lhs, rhs[1], { noremap = true, silent = true, desc = rhs.desc })
+            vim.api.nvim_set_keymap(mode, lhs, rhs[1], { noremap = true, silent = false, desc = rhs.desc })
         end
     end
 end

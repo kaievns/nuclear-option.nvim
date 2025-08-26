@@ -1,4 +1,4 @@
-local modes = { 'n', 'i', 'v', 'x', 's', 'o', 'c', 't' }
+local modes = { 'n', 'i','v', 'x', 's', 'o', 'c', 't' }
 
 local function all_the_keys()
   local keys = {
@@ -32,7 +32,7 @@ end
 
 local function noop_keys_for(mode, keys)
   for _, key in ipairs(keys) do
-    vim.keymap.set(mode, key, "<Nop>", { silent = true })
+    vim.keymap.set(mode, key, "<Nop>", { silent = false })
   end
 end
 

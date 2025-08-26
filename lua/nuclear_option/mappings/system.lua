@@ -1,20 +1,22 @@
 local system_mappings = {
-  ["<C-a>"] = { "ggVG", desc = "Select All" },
-  ["<C-z>"] = { "u", desc = "Undo" },
-  ["<C-S-z>"] = { "U", desc = "Redo" },
-  ["<C-c>"] = { "y", desc = "Copy"},
-  ["<C-x>"] = { "d", desc = "Cut" },
-  ["<C-v>"] = { "p", desc = "Paste" },
   ["<C-s>"] = { "<cmd>w<CR>", desc = "Save" },
   ["<C-o>"] = { "<cmd>e<CR>", desc = "Open" },
   ["<C-n>"] = { "<cmd>enew<CR>", desc = "New File" },
   ["<C-q>"] = { "<cmd>q!<CR>", desc = "Force Quit" },
 }
 
+local inserts = {
+  ["m"] = { "I", desc = "Insert at the beginning of the line" },
+  [","] = { "i", desc = "Insert after the cursor" },
+  ["."] = { "o", desc = "Insert at the end of the line" }
+}
+
 return {
-  n = system_mappings,
-  v = system_mappings,
-  i = system_mappings,
-  o = system_mappings,
+  n = vim.tbl_extend("force", system_mappings, inserts),
+  v = vim.tbl_extend("force", system_mappings, inserts),
+  i = vim.tbl_extend("force", system_mappings, {
+    ["sd"] = { "<Esc>", desc = "Back to normal mode" },
+  }),
+  o = vim.tbl_extend("force", system_mappings, inserts),
   t = system_mappings,
 }

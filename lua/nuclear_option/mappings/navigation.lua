@@ -14,6 +14,20 @@ local mappings = {
     ["<C-k>"] = { "<C-w>j", desc = "Panel Down" },
     ["<C-i>"] = { "<C-w>k", desc = "Panel Up" },
     ["<C-l>"] = { "<C-w>l", desc = "Panel Right" },
+
+    -- tabs navigation
+    ["<C-u>"] = { "", desc = "Tab Left" },
+    ["<C-p>"] = { "", desc = "Tab Right" },
+
+    -- words navigation
+    ["a"] = {"b", desc = "Back to beginning of the previous word"},
+    ["s"] = {"ge", desc = "Back to end of the previous word"},
+    ["d"] = {"w", desc = "Forward to beginning of the next word"},
+    ["f"] = {"e", desc = "Forward to end of the next word"},
+    ["A"] = {"B", desc = "Back to beginning of the previous WORD"},
+    ["S"] = {"gE", desc = "Back to end of the previous WORD"},
+    ["D"] = {"W", desc = "Forward to beginning of the next WORD"},
+    ["F"] = {"E", desc = "Forward to end of the next WORD"},
 }
 
 return {
