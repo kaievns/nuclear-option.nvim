@@ -18,6 +18,88 @@ function load_layout(name, options)
     return init_layout(definition, options)
 end
 
+-- Helper function to parse modifiers from a key string
+local function parse_modifiers(key_string)
+    local modifiers = {}
+    local remaining = key_string
+    local has_ctrl, has_alt = false, false
+    
+    -- Extract modifiers in a loop
+    while true do
+        local found = false
+        for _, mod in ipairs({'C-', 'A-', 'M-', 'S-'}) do
+            if remaining:upper():sub(1, #mod) == mod then
+                table.insert(modifiers, mod)
+                if mod == 'C-' then has_ctrl = true end
+                if mod == 'A-' then has_alt = true end
+                remaining = remaining:sub(#mod + 1)
+                found = true
+                break
+            end
+        end
+        if not found then break end
+    end
+    
+    return modifiers, remaining, has_ctrl, has_alt
+end
+
+-- Helper function to determine if key conversion should be skipped
+local function should_skip_conversion(modifiers, convert_ctrls, convert_alts)
+    for _, mod in ipairs(modifiers) do
+        if mod == 'C-' and not convert_ctrls then return true end
+        if mod == 'A-' and not convert_alts then return true end
+    end
+    return false
+end
+
+-- Helper function to convert a single character if possible
+local function convert_key_char(key_char, mapping, should_convert)
+    if should_convert and #key_char == 1 and mapping[key_char] then
+        return mapping[key_char]
+    end
+    return key_char
+end
+
+-- Helper function to format the final key with modifiers
+local function format_key(modifiers, key_char, skip_conversion)
+    if skip_conversion then
+        -- Keep original modifiers and key
+        local mod_string = table.concat(modifiers, '')
+        if mod_string == '' then
+            return #key_char > 1 and '<' .. key_char .. '>' or key_char
+        else
+            return '<' .. mod_string .. key_char .. '>'
+        end
+    else
+        -- Use converted modifiers and key
+        local mod_string = table.concat(modifiers, '')
+        if mod_string == '' then
+            return #key_char > 1 and '<' .. key_char .. '>' or key_char
+        else
+            return '<' .. mod_string .. key_char .. '>'
+        end
+    end
+end
+
+-- Helper function to process angle bracket notation
+local function process_angle_bracket(qwerty, start_pos, layout, convert_ctrls, convert_alts)
+    local close_pos = qwerty:find('>', start_pos)
+    if not close_pos then
+        -- No closing bracket, treat as regular character
+        local char = qwerty:sub(start_pos, start_pos)
+        return layout.mapping[char] or char, start_pos + 1
+    end
+    
+    local inner = qwerty:sub(start_pos + 1, close_pos - 1)
+    local modifiers, key_char = parse_modifiers(inner)
+    local skip_conversion = should_skip_conversion(modifiers, convert_ctrls, convert_alts)
+    
+    local final_key = convert_key_char(key_char, layout.mapping, not skip_conversion)
+    local result = format_key(modifiers, final_key, skip_conversion)
+    
+    return result, close_pos + 1
+end
+
 function init_layout(definition, options)
     local layout = deepcopy(definition)
     
@@ -27,136 +109,17 @@ function init_layout(definition, options)
     local convert_alts = options.convert_alts ~= false    -- Default to true
 
     layout.from_qwerty = function(qwerty)
-        -- Handle vim key notation
         local result = ""
         local i = 1
         
         while i <= #qwerty do
-            -- Check for angle bracket notation (e.g., <C-j>, <Esc>, <Tab>)
+            -- Check for angle bracket notation
             if qwerty:sub(i, i) == '<' then
-                local close_pos = qwerty:find('>', i)
-                if close_pos then
-                    local key_notation = qwerty:sub(i, close_pos)
-                    local inner = qwerty:sub(i + 1, close_pos - 1)
-                    
-                    -- Check if it contains modifiers
-                    local modifiers = ""
-                    local key_char = inner
-                    local has_ctrl = false
-                    local has_alt = false
-                    
-                    -- Extract modifiers (C-, A-, M-, S- and their combinations)
-                    -- Handle case-insensitive matching
-                    while true do
-                        local found_modifier = false
-                        for _, mod in ipairs({'C-', 'A-', 'M-', 'S-'}) do
-                            local key_start = key_char:sub(1, #mod):upper()
-                            if key_start == mod then
-                                if mod == 'C-' then has_ctrl = true end
-                                if mod == 'A-' then has_alt = true end
-                                modifiers = modifiers .. mod  -- Always use uppercase
-                                key_char = key_char:sub(#mod + 1)
-                                found_modifier = true
-                                break
-                            end
-                        end
-                        if not found_modifier then break end
-                    end
-                    
-                    -- Check if we should skip conversion of the modifiers themselves
-                    local final_modifiers = ""
-                    local should_convert_key = true
-                    
-                    for _, mod in ipairs({'C-', 'A-', 'M-', 'S-'}) do
-                        if modifiers:find(mod, 1, true) then
-                            if mod == 'C-' and not convert_ctrls then
-                                -- Keep this modifier, but don't convert the key
-                                final_modifiers = final_modifiers .. mod
-                                should_convert_key = false
-                            elseif mod == 'A-' and not convert_alts then
-                                -- Keep this modifier, but don't convert the key
-                                final_modifiers = final_modifiers .. mod
-                                should_convert_key = false
-                            else
-                                -- Include this modifier and allow key conversion
-                                final_modifiers = final_modifiers .. mod
-                            end
-                        end
-                    end
-                    
-                    -- Convert the key character only if allowed
-                    local final_key = key_char
-                    if should_convert_key and #key_char == 1 and layout.mapping[key_char] then
-                        final_key = layout.mapping[key_char]
-                    end
-                    
-                    -- Construct the final result
-                    if final_modifiers == "" then
-                        -- For special keys (multi-character) without modifiers, preserve angle brackets
-                        if #key_char > 1 then
-                            result = result .. '<' .. final_key .. '>'
-                        else
-                            result = result .. final_key
-                        end
-                    else
-                        result = result .. '<' .. final_modifiers .. final_key .. '>'
-                    end
-                    
-                    i = close_pos + 1
-                else
-                    -- No closing bracket found, treat as regular character
-                    local char = qwerty:sub(i, i)
-                    result = result .. (layout.mapping[char] or char)
-                    i = i + 1
-                end
-            -- Handle bare modifier notation (e.g., S-j, C-x without angle brackets)
-            elseif i + 1 <= #qwerty and qwerty:sub(i, i + 1) == 'S-' then
-                -- Extract the character after S-
-                local key_char = qwerty:sub(i + 2, i + 2)
-                if layout.mapping[key_char] then
-                    result = result .. '<S-' .. layout.mapping[key_char] .. '>'
-                else
-                    result = result .. '<S-' .. key_char .. '>'
-                end
-                i = i + 3  -- Skip S- and the character
-            elseif i + 1 <= #qwerty and qwerty:sub(i, i + 1) == 'C-' then
-                local key_char = qwerty:sub(i + 2, i + 2)
-                if not convert_ctrls then
-                    -- Keep the C- modifier and don't convert the key
-                    result = result .. '<C-' .. key_char .. '>'
-                else
-                    -- Convert the key but keep the C- modifier
-                    if layout.mapping[key_char] then
-                        result = result .. '<C-' .. layout.mapping[key_char] .. '>'
-                    else
-                        result = result .. '<C-' .. key_char .. '>'
-                    end
-                end
-                i = i + 3
-            elseif i + 1 <= #qwerty and qwerty:sub(i, i + 1) == 'A-' then
-                local key_char = qwerty:sub(i + 2, i + 2)
-                if not convert_alts then
-                    -- Keep the A- modifier and don't convert the key
-                    result = result .. '<A-' .. key_char .. '>'
-                else
-                    -- Convert the key but keep the A- modifier
-                    if layout.mapping[key_char] then
-                        result = result .. '<A-' .. layout.mapping[key_char] .. '>'
-                    else
-                        result = result .. '<A-' .. key_char .. '>'
-                    end
-                end
-                i = i + 3
-            elseif i + 1 <= #qwerty and qwerty:sub(i, i + 1) == 'M-' then
-                local key_char = qwerty:sub(i + 2, i + 2)
-                if layout.mapping[key_char] then
-                    result = result .. '<M-' .. layout.mapping[key_char] .. '>'
-                else
-                    result = result .. '<M-' .. key_char .. '>'
-                end
-                i = i + 3
+                local converted, next_pos = process_angle_bracket(qwerty, i, layout, convert_ctrls, convert_alts)
+                result = result .. converted
+                i = next_pos
             else
-                -- Regular character mapping
+                -- Regular character
                 local char = qwerty:sub(i, i)
                 result = result .. (layout.mapping[char] or char)
                 i = i + 1

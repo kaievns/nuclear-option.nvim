@@ -109,52 +109,28 @@ local vim_tests = {
     '<C-r>"',      -- Insert register
 }
 
--- Bare modifier tests (the problematic ones from your output)
-local bare_modifier_tests = {
-    'S-j',         -- Should become <S-a>
-    'S-l',         -- Should become <S-o>  
-    'S-k',         -- Should become <S-e>
-    'S-i',         -- Should become <S-u>
-    'S-u',         -- Should become <S-q>
-    'S-o',         -- Should become <S-d>
-    'S-p',         -- Should become <S-j>
-    'S-;',         -- Should become <S-i>
-    'C-v',         -- Should become <C-c>
-    'C-x',         -- Should become <C-m>
-    'C-c',         -- Should become <C-v>
-    'C-z',         -- Should become <C-f>
-    'A-w',         -- Should become <A-l>
-    'M-d',         -- Should become <M-n>
-}
-
 -- Conversion option tests (to test convert_ctrls and convert_alts)
 local ctrl_alt_conversion_tests = {
-    -- Basic ctrl combinations - when convert_ctrls=false, drop C- but convert key
-    '<C-j>',       -- Default: <C-a>, No Ctrl: a, Others: <C-a>
-    '<C-k>',       -- Default: <C-e>, No Ctrl: e, Others: <C-e>
-    'C-j',         -- Default: <C-a>, No Ctrl: a, Others: <C-a>
-    'C-k',         -- Default: <C-e>, No Ctrl: e, Others: <C-e>
+    -- Basic ctrl combinations - when convert_ctrls=false, keep C- but don't convert key
+    '<C-j>',       -- Default: <C-a>, No Ctrl: <C-j>, Others: <C-a>
+    '<C-k>',       -- Default: <C-e>, No Ctrl: <C-k>, Others: <C-e>
     
-    -- Basic alt combinations - when convert_alts=false, drop A- but convert key
-    '<A-j>',       -- Default: <A-a>, No Alt: a, Others: <A-a>
-    '<A-k>',       -- Default: <A-e>, No Alt: e, Others: <A-e>
-    'A-j',         -- Default: <A-a>, No Alt: a, Others: <A-a>
-    'A-k',         -- Default: <A-e>, No Alt: e, Others: <A-e>
+    -- Basic alt combinations - when convert_alts=false, keep A- but don't convert key
+    '<A-j>',       -- Default: <A-a>, No Alt: <A-j>, Others: <A-a>
+    '<A-k>',       -- Default: <A-e>, No Alt: <A-k>, Others: <A-e>
     
-    -- Combined modifiers with ctrl - when convert_ctrls=false, drop C- but keep other modifiers
-    '<C-S-j>',     -- Default: <C-S-a>, No Ctrl: <S-a>, Others: <C-S-a>
-    '<C-M-k>',     -- Default: <C-M-e>, No Ctrl: <M-e>, Others: <C-M-e>
-    '<C-A-j>',     -- Default: <C-A-a>, No Ctrl: <A-a>, No Alt: <C-a>, No Both: a
+    -- Combined modifiers with ctrl - when convert_ctrls=false, keep C- but don't convert key
+    '<C-S-j>',     -- Default: <C-S-a>, No Ctrl: <C-S-j>, Others: <C-S-a>
+    '<C-M-k>',     -- Default: <C-M-e>, No Ctrl: <C-M-k>, Others: <C-M-e>
+    '<C-A-j>',     -- Default: <C-A-a>, No Ctrl: <C-A-j>, No Alt: <C-A-j>, No Both: <C-A-j>
     
-    -- Combined modifiers with alt - when convert_alts=false, drop A- but keep other modifiers
-    '<A-S-j>',     -- Default: <A-S-a>, No Alt: <S-a>, Others: <A-S-a>
-    '<A-M-k>',     -- Default: <A-M-e>, No Alt: <M-e>, Others: <A-M-e>
+    -- Combined modifiers with alt - when convert_alts=false, keep A- but don't convert key
+    '<A-S-j>',     -- Default: <A-S-a>, No Alt: <A-S-j>, Others: <A-S-a>
+    '<A-M-k>',     -- Default: <A-M-e>, No Alt: <A-M-k>, Others: <A-M-e>
     
     -- Meta and shift (should always convert key and keep modifier)
     '<M-j>',       -- Should always convert to <M-a>
     '<S-j>',       -- Should always convert to <S-a>
-    'M-j',         -- Should always convert to <M-a>
-    'S-j',         -- Should always convert to <S-a>
     
     -- Regular characters (should always convert)
     'j',           -- Should always convert to 'a'
@@ -162,8 +138,8 @@ local ctrl_alt_conversion_tests = {
     'hjkl',        -- Should always convert to '.aeo'
     
     -- Multi-character sequences that include modifiers
-    '<C-w>j',      -- Default: <C-l>a, No Ctrl: la, Others: <C-l>a
-    '<A-w>k',      -- Default: <A-l>e, No Alt: le, Others: <A-l>e
+    '<C-w>j',      -- Default: <C-l>a, No Ctrl: <C-w>a, Others: <C-l>a
+    '<A-w>k',      -- Default: <A-l>e, No Alt: <A-w>e, Others: <A-l>e
 }
 
 -- Failing samples from your actual plugin output
@@ -280,7 +256,6 @@ run_conversion_comparison('Conversion Options Comparison', ctrl_alt_conversion_t
 
 run_test_suite('Special Key Tests', special_key_tests)
 run_test_suite('Failing Samples (Should Work)', failing_samples)
-run_test_suite('Bare Modifier Tests (Fixed)', bare_modifier_tests)
 run_test_suite('Basic Functionality Tests', basic_tests)
 run_test_suite('Edge Case Tests', edge_case_tests)
 run_test_suite('Vim-specific Tests', vim_tests)
@@ -311,7 +286,8 @@ print('- w (word forward) becomes l')
 print('- d (delete) becomes n')
 print('- This maintains muscle memory while adapting to the new layout')
 print('\nConversion options allow fine-grained modifier control:')
-print('- convert_ctrls=false: <C-j> becomes j->a, <C-w>j becomes <C-w>a->la')
-print('- convert_alts=false: <A-j> becomes j->a, useful for system shortcuts')
-print('- Key characters are always converted regardless of modifier settings')
+print('- convert_ctrls=false: <C-j> stays <C-j> (preserves system shortcuts)')
+print('- convert_alts=false: <A-j> stays <A-j> (preserves system shortcuts)')
+print('- Key characters are converted when modifiers allow it')
+print('- Only proper vim key notation with <> brackets is supported')
 print('- Useful for preserving system shortcuts while adapting vim commands')
