@@ -28,7 +28,10 @@ local standards = {
 }
 
 return {
-    n = vim.tbl_extend("force", mappings, standards),
+    n = vim.tbl_extend("force", mappings, standards, {
+      ["<CR>"] = { "o", desc = "Open line below" },
+      ["<S-CR>"] = { "O", desc = "Open line above" }
+    }),
     v = vim.tbl_extend("force", mappings, standards),
     o = vim.tbl_extend("force", mappings, standards),
     i = standards

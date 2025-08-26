@@ -46,13 +46,15 @@ function init_layout(definition, options)
                     local has_alt = false
                     
                     -- Extract modifiers (C-, A-, M-, S- and their combinations)
+                    -- Handle case-insensitive matching
                     while true do
                         local found_modifier = false
                         for _, mod in ipairs({'C-', 'A-', 'M-', 'S-'}) do
-                            if key_char:sub(1, #mod) == mod then
+                            local key_start = key_char:sub(1, #mod):upper()
+                            if key_start == mod then
                                 if mod == 'C-' then has_ctrl = true end
                                 if mod == 'A-' then has_alt = true end
-                                modifiers = modifiers .. mod
+                                modifiers = modifiers .. mod  -- Always use uppercase
                                 key_char = key_char:sub(#mod + 1)
                                 found_modifier = true
                                 break
@@ -90,7 +92,12 @@ function init_layout(definition, options)
                     
                     -- Construct the final result
                     if final_modifiers == "" then
-                        result = result .. final_key
+                        -- For special keys (multi-character) without modifiers, preserve angle brackets
+                        if #key_char > 1 then
+                            result = result .. '<' .. final_key .. '>'
+                        else
+                            result = result .. final_key
+                        end
                     else
                         result = result .. '<' .. final_modifiers .. final_key .. '>'
                     end

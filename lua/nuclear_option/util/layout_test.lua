@@ -206,6 +206,70 @@ local failing_samples = {
     '<C-w>hjkl',   -- Should become <C-w>.aeo
 }
 
+-- Special key tests (should remain unchanged)
+local special_key_tests = {
+    -- Basic special keys (should preserve angle brackets)
+    '<CR>',
+    '<ESC>',
+    '<TAB>',
+    '<SPACE>',
+    '<BS>',
+    '<DEL>',
+    '<UP>',
+    '<DOWN>',
+    '<LEFT>',
+    '<RIGHT>',
+    '<F1>',
+    '<F12>',
+    '<HOME>',
+    '<END>',
+    '<PAGEUP>',
+    '<PAGEDOWN>',
+    
+    -- Special keys with single modifiers
+    '<C-CR>',
+    '<A-CR>',
+    '<M-CR>',
+    '<S-CR>',
+    '<C-ESC>',
+    '<A-ESC>',
+    '<M-ESC>',
+    '<S-ESC>',
+    '<C-TAB>',
+    '<A-TAB>',
+    '<M-TAB>',
+    '<S-TAB>',
+    '<C-SPACE>',
+    '<A-SPACE>',
+    '<M-SPACE>',
+    '<S-SPACE>',
+    
+    -- Special keys with multiple modifiers
+    '<C-S-CR>',
+    '<C-A-CR>',
+    '<C-M-CR>',
+    '<A-S-CR>',
+    '<A-M-CR>',
+    '<M-S-CR>',
+    '<C-A-S-CR>',
+    '<C-A-M-CR>',
+    '<C-M-S-CR>',
+    '<A-M-S-CR>',
+    '<C-A-M-S-CR>',
+    
+    -- Case variations (should normalize modifiers to uppercase)
+    '<cr>',
+    '<esc>',
+    '<tab>',
+    '<space>',
+    '<C-cr>',       -- Should become <C-cr>
+    '<c-CR>',       -- Should become <C-CR>
+    '<C-Esc>',      -- Should stay <C-Esc>
+    '<c-esc>',      -- Should become <C-esc>
+    '<s-tab>',      -- Should become <S-tab>
+    '<S-Tab>',      -- Should stay <S-Tab>
+}
+
 -- Run all test suites
 print('Testing QWERTY to Halmak conversion')
 print('Key halmak mappings: j->a, k->e, l->o, h->., d->n, w->l, v->c, x->m, z->f')
@@ -214,6 +278,7 @@ print('Expected: s->h, o->d, u->q, f->t, p->j, i->u, ,->x, .->k, m->p')
 -- Test conversion options
 run_conversion_comparison('Conversion Options Comparison', ctrl_alt_conversion_tests)
 
+run_test_suite('Special Key Tests', special_key_tests)
 run_test_suite('Failing Samples (Should Work)', failing_samples)
 run_test_suite('Bare Modifier Tests (Fixed)', bare_modifier_tests)
 run_test_suite('Basic Functionality Tests', basic_tests)
@@ -223,7 +288,9 @@ run_test_suite('Vim-specific Tests', vim_tests)
 print('\n' .. string.rep('=', 60))
 print('Key observations:')
 print('- Special keys like <Space>, <Tab>, <Esc> remain unchanged')
+print('- Special keys preserve angle brackets even without modifiers')
 print('- Modifiers (C-, A-, M-, S-) are preserved by default')
+print('- Modifier case is normalized to uppercase for consistency')
 print('- Only single character keys in the mapping table are converted')
 print('- Incomplete angle brackets are treated as regular text')
 print('- Complex key sequences are handled properly')
@@ -231,6 +298,13 @@ print('- Plugin mappings and leader keys work correctly')
 print('- convert_ctrls=false removes C- modifiers but still converts keys')
 print('- convert_alts=false removes A- modifiers but still converts keys')
 print('- M-* and S-* modifiers are always preserved')
+print('\nSpecial key support:')
+print('- All standard special keys: <CR>, <ESC>, <TAB>, <SPACE>, etc.')
+print('- Function keys: <F1> through <F12>')
+print('- Arrow keys: <UP>, <DOWN>, <LEFT>, <RIGHT>')
+print('- Modifier combinations: <C-*>, <A-*>, <M-*>, <S-*>')
+print('- Multiple modifiers: <C-A-*>, <C-S-*>, <C-A-M-S-*>, etc.')
+print('- Case-insensitive modifier detection with normalization')
 print('\nHalmak layout remaps common vim keys:')
 print('- hjkl navigation becomes .aeo')
 print('- w (word forward) becomes l')

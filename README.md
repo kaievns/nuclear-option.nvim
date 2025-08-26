@@ -12,6 +12,11 @@ this if my attempt to re-imagine the defaults with more ergonomics in mind.
 
 ## How?
 
+1. confine everything to two 3x5 keyboard halves
+2. use consistent _logical_ organisation of keys
+3. layout agnostic, keep keys in the same places
+4. lean on "normal" ZXCV and SAO keys for common operations
+
 ```
 *-------*-------*-------*-------*-------*   *-------*-------*-------*-------*-------*
 |       |       |       |       |       |   |       | Home  |  Up   | End   | PgUp  |

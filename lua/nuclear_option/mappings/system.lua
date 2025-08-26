@@ -8,7 +8,7 @@ local system_mappings = {
 local inserts = {
   ["m"] = { "I", desc = "Insert at the beginning of the line" },
   [","] = { "i", desc = "Insert after the cursor" },
-  ["."] = { "o", desc = "Insert at the end of the line" }
+  ["."] = { "A", desc = "Insert at the end of the line" }
 }
 
 return {
