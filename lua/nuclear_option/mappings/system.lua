@@ -7,16 +7,18 @@ local system_mappings = {
 
 local inserts = {
   ["m"] = { "I", desc = "Insert at the beginning of the line" },
-  [","] = { "i", desc = "Insert after the cursor" },
+  [","] = { "a", desc = "Insert after the cursor" },
   ["."] = { "A", desc = "Insert at the end of the line" }
 }
 
+local exit = {
+  ["sd"] = { "<Esc>", desc = "Back to normal mode" },
+}
+
 return {
-  n = vim.tbl_extend("force", system_mappings, inserts),
-  v = vim.tbl_extend("force", system_mappings, inserts),
-  i = vim.tbl_extend("force", system_mappings, {
-    ["sd"] = { "<Esc>", desc = "Back to normal mode" },
-  }),
-  o = vim.tbl_extend("force", system_mappings, inserts),
-  t = system_mappings,
+  n = vim.tbl_extend("force", system_mappings, inserts, exit),
+  v = vim.tbl_extend("force", system_mappings, inserts, exit),
+  i = vim.tbl_extend("force", system_mappings, exit),
+  o = vim.tbl_extend("force", system_mappings, inserts, exit),
+  t = vim.tbl_extend("force", system_mappings, exit),
 }
