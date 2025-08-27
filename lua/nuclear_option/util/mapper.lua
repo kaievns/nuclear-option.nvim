@@ -12,15 +12,15 @@ function remap(layout, keymap)
             local original_lhs = lhs
             lhs = layout.from_qwerty(lhs)
             
-            print(string.format("Mapping %s[%s] -> %s (%s)", mode, original_lhs, lhs, rhs.desc or "no desc"))
+            -- print(string.format("Mapping %s[%s] -> %s (%s | %s)", mode, original_lhs, lhs, rhs[1], rhs.desc or "no desc"))
 
-            local success, err = pcall(function()
+            -- local success, err = pcall(function()
                 vim.api.nvim_set_keymap(mode, lhs, rhs[1], { 
                     noremap = true, 
                     silent = true, 
                     desc = rhs.desc 
                 })
-            end)
+            -- end)
             
             -- if success then
             --     print(string.format("  ✅ %s[%s] -> %s (%s)", mode, lhs, rhs[1], rhs.desc or "no desc"))

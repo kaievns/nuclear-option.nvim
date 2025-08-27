@@ -36,9 +36,13 @@ function M.setup(options)
     layout = layouts.init(options.layout, options)
   end
 
-  remap(layout, system_mappings)
-  remap(layout, navigation_mappings)
-  remap(layout, editing_mappings)
+  local function remap_all()
+    remap(layout, system_mappings)
+    remap(layout, navigation_mappings)
+    remap(layout, editing_mappings)
+  end
+
+  vim.defer_fn(remap_all, 200)  -- Delay remapping to ensure it overrides other plugins
 
   return M
 end
