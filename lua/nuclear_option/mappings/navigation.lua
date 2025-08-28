@@ -21,7 +21,7 @@ local mappings = {
 
   -- jump list navigation (for going back/forward across buffers)
   ["<C-p>"] = { "<C-o>", desc = "Jump Back" },
-  ["<C-^>"] = { "<C-i>", desc = "Toggle between last two buffers" },
+  ["<C-;>"] = { "<C-^>", desc = "Toggle between last two buffers" },
 
   -- words navigation
   ["a"] = {"b", desc = "Back to beginning of the previous word"},
@@ -32,6 +32,16 @@ local mappings = {
   ["S"] = {"gE", desc = "Back to end of the previous WORD"},
   ["D"] = {"W", desc = "Forward to beginning of the next WORD"},
   ["F"] = {"E", desc = "Forward to end of the next WORD"},
+
+  -- paragraphs / sentences
+  -- ["<C-a>"] = { "{" , desc = "Previous paragraph" },
+  -- ["<C-s>"] = { "(", desc = "Previous sentence" },
+  -- ["<C-d>"] = { ")", desc = "Next sentence" },
+  -- ["<C-f>"] = { "}", desc = "Next paragraph" },
+
+  -- search
+  ["/"] = { "/", desc = "Search" },
+  ["?"] = { "?", desc = "Search backward" }
 }
 
 return {

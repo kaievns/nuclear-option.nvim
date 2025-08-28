@@ -6,6 +6,7 @@ local remap = require("nuclear_option.util.mapper")
 local system_mappings = require("nuclear_option.mappings.system")
 local navigation_mappings = require("nuclear_option.mappings.navigation")
 local editing_mappings = require("nuclear_option.mappings.editing")
+local programming_mappings = require("nuclear_option.mappings.programming")
 
 local M = {}
 
@@ -39,6 +40,7 @@ function M.setup(options)
   local function remap_all()
     remap(layout, system_mappings)
     remap(layout, navigation_mappings)
+    remap(layout, programming_mappings)
     remap(layout, editing_mappings)
   end
 

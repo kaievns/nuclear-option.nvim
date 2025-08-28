@@ -4,7 +4,8 @@ local mappings = {
   ["x"] = { "d", desc = "Delete" },
   ["c"] = { "y", desc = "Copy" },
   ["v"] = { "p", desc = "Paste" },
-  ["r"] = { "c", desc = "Change" }
+  ["d"] = { "c", desc = "Change" },
+  ["s"] = { "r", desc = "Replace" }
 }
 
 local standards = {
@@ -14,8 +15,6 @@ local standards = {
   ["<C-c>"] = { "y", desc = "Copy"},
   ["<C-x>"] = { "d", desc = "Cut" },
   ["<C-v>"] = { "p", desc = "Paste" },
-
-  ["<C-/>"] = { "<C-/>", desc = "Toggle comment" }
 }
 
 return {
@@ -41,7 +40,9 @@ return {
       ["U"] = { "^", desc = "Extend to beginning of line" },
       ["O"] = { "$", desc = "Extend to end of line" },
       ["P"] = { "<C-u>", desc = "Extend half page up" },
-      [":"] = { "<C-d>", desc = "Extend half page down" }
+      [":"] = { "<C-d>", desc = "Extend half page down" },
+      ["<Tab>"] = { ">gv", desc = "Indent keep selection" },
+      ["<S-Tab>"] = { "<gv", desc = "Outdent keep selection" }
     }),
     o = vim.tbl_extend("force", mappings, standards),
     i = standards
